@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import { cache, type ReactNode } from "react";
+import { getPosts } from "@/lib/content";
+import { getContributions } from "@/lib/contributions";
+import { serverAddress } from "@/lib/minecraft";
 import { Reveal } from "@/components/Reveal";
 
 // Every home section is a "file" open in an editor; the other files show as
@@ -25,7 +28,17 @@ const commentPrefix: Record<FileId, string> = {
   contact: "$",
 };
 
-export function EditorWindow({
+const visibleFiles = cache(async () => {
+  const [posts, activity] = await Promise.all([getPosts(), getContributions()]);
+  return files.filter(({ id }) => {
+    if (id === "blog") return posts.length > 0;
+    if (id === "minecraft") return !!serverAddress;
+    if (id === "activity") return !!activity?.days.length;
+    return true;
+  });
+});
+
+export async function EditorWindow({
   id,
   title,
   children,
@@ -51,7 +64,7 @@ export function EditorWindow({
               <span className="h-2.5 w-2.5 animate-pulse bg-accent/70" />
             </div>
             <nav className="flex min-w-0 overflow-x-auto" aria-label="files">
-              {files.map((f) =>
+              {(await visibleFiles()).map((f) =>
                 f.id === id ? (
                   <span
                     key={f.id}

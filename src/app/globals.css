@@ -55,6 +55,7 @@ html[data-intro] header[data-intro-fade] {
 }
 
 body {
+  overflow-wrap: anywhere;
   background: var(--bg);
   color: var(--fg);
 }

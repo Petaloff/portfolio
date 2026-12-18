@@ -3,7 +3,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { glideTo, holdScroll } from "@/components/SmoothScroll";
 import { onIntro, setIntro } from "@/lib/intro";
-import { usePhone } from "@/lib/media";
+import { ModeToggle } from "@/components/ui/Controls";
+import { useCalm, usePhone } from "@/lib/media";
 import { sceneState } from "@/lib/scene";
 import { useRenderMode } from "@/lib/store";
 
@@ -22,7 +23,7 @@ const GLIDE = 1200;
 // Runs the intro of the 3D home page (see lib/intro): it holds the page still
 // until the visitor scrolls a little, and brings the intro back when they
 // scroll up past the top. Visits that land mid-page skip it
-export function Intro({ hint }: { hint: string }) {
+export function Intro({ hint, skip }: { hint: string; skip: string }) {
   const mode = useRenderMode();
   const phone = usePhone();
   const hydrated = useSyncExternalStore(
@@ -30,7 +31,8 @@ export function Intro({ hint }: { hint: string }) {
     () => true,
     () => false,
   );
-  const active = hydrated && mode === "full" && !phone;
+  const calm = useCalm();
+  const active = hydrated && mode === "full" && !phone && !calm;
   const on = useSyncExternalStore(
     onIntro,
     () => sceneState.intro,
@@ -74,12 +76,22 @@ export function Intro({ hint }: { hint: string }) {
       glideTo(el, GLIDE / 1000);
     };
 
-    const start = !location.hash && scrollY < 2;
+    let start = !location.hash && scrollY < 2;
+    try {
+      if (localStorage.getItem("intro-seen")) start = false;
+    } catch {}
+    const stopRemembering = onIntro(() => {
+      if (!sceneState.intro) {
+        try {
+          localStorage.setItem("intro-seen", "1");
+        } catch {}
+      }
+    });
     setIntro(start);
     holdScroll(start);
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return;
+      if (e.ctrlKey || document.querySelector("dialog[open]")) return;
       if (sceneState.intro) e.preventDefault();
       if (settling()) return;
       const now = performance.now();
@@ -102,15 +114,19 @@ export function Intro({ hint }: { hint: string }) {
     };
     const onTouchMove = (e: TouchEvent) => {
       if (sceneState.intro) e.preventDefault();
-      if (settling()) return;
+      if (settling() || document.querySelector("dialog[open]")) return;
       const dy = touchY - e.touches[0].clientY;
       if (sceneState.intro && dy > SWIPE) show(false);
       else if (!sceneState.intro && atTop() && dy < -SWIPE * 1.5) show(true);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest("input, textarea, select, button, a, dialog, [contenteditable]")
+      )
+        return;
       if (settling()) return;
-      if (sceneState.intro && ["ArrowDown", "PageDown", "End", " "].includes(e.key)) {
+      if (sceneState.intro && ["ArrowDown", "PageDown", "End", " ", "Escape"].includes(e.key)) {
         e.preventDefault();
         show(false);
       } else if (!sceneState.intro && atTop() && ["ArrowUp", "PageUp", "Home"].includes(e.key)) {
@@ -148,21 +164,38 @@ export function Intro({ hint }: { hint: string }) {
       removeEventListener("scroll", onScroll);
       removeEventListener("hashchange", onHash);
       clearTimeout(release);
+      stopRemembering();
       setIntro(false);
       holdScroll(false);
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active || !on) return null;
   return (
-    <p
-      aria-hidden={!on}
-      className={`pointer-events-none fixed inset-x-0 bottom-8 z-30 flex flex-col items-center gap-2 font-mono text-xs tracking-[0.25em] text-muted uppercase transition-opacity duration-700 ${on ? "" : "opacity-0"}`}
-    >
-      {hint}
-      <span className="animate-bounce text-accent" aria-hidden>
-        ↓
-      </span>
-    </p>
+    <>
+      <div className="fixed inset-x-0 top-0 z-40 flex flex-wrap justify-end gap-3 p-4">
+        <button
+          type="button"
+          className="border border-line bg-bg px-3 py-2 font-mono text-xs hover:border-accent"
+          onClick={() => {
+            setIntro(false);
+            holdScroll(false);
+            document.getElementById("main")?.focus({ preventScroll: true });
+          }}
+        >
+          {skip} ↓
+        </button>
+        <ModeToggle />
+      </div>
+      <p
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 bottom-8 z-30 flex flex-col items-center gap-2 font-mono text-xs tracking-[0.25em] text-muted uppercase"
+      >
+        {hint}
+        <span className="animate-bounce text-accent" aria-hidden>
+          ↓
+        </span>
+      </p>
+    </>
   );
 }

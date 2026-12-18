@@ -83,7 +83,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           </Suspense>
           <Header />
           <ScrollProgress />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <Footer />
           <Overlay />
           <Analytics />

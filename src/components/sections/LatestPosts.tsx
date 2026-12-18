@@ -7,6 +7,7 @@ import { EditorWindow } from "./EditorWindow";
 export async function LatestPosts() {
   const t = await getTranslations("blog");
   const posts = (await getPosts()).slice(0, 3);
+  if (!posts.length) return null;
   return (
     <EditorWindow id="blog" title={t("title")}>
       <BlogList posts={posts} />

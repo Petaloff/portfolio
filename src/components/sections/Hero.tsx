@@ -11,25 +11,28 @@ import { Intro } from "@/components/sections/Intro";
 
 export async function Hero() {
   const t = await getTranslations("hero");
-  const nav = await getTranslations("nav");
+
   return (
     <>
       <HeroFrame>
         <LiteVoxels />
         {/* Phones have no 3D scene, so the nickname is plain type there */}
-        <p aria-hidden className="mb-14 font-mono text-[15vw] leading-none font-bold tracking-tighter md:hidden">
+        <p aria-hidden className="mb-9 font-mono text-[15vw] leading-none font-bold tracking-tighter md:hidden">
           PETALOFF<span className="text-accent">_</span>
         </p>
         <Reveal>
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">{t("kicker")}</p>
+          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">
+            <span className="md:hidden">Kotlin · Java · TypeScript</span>
+            <span className="hidden md:inline">{t("kicker")}</span>
+          </p>
         </Reveal>
-        <h1 className="mt-4 max-w-4xl text-5xl leading-[0.95] font-semibold tracking-tighter text-balance md:text-7xl xl:text-8xl">
+        <h1 className="mt-4 max-w-4xl text-[clamp(2rem,10.8vw,3rem)] leading-[1.02] font-semibold tracking-tighter text-balance md:text-[clamp(3rem,6.3vw,5.5rem)]">
           <Words text={t("title")} delay={0.1} />
         </h1>
         <Reveal delay={0.2}>
           <p className="mt-6 max-w-xl text-lg text-pretty text-muted">{t("lead")}</p>
         </Reveal>
-        <Reveal delay={0.3} className="mt-10 flex flex-wrap items-center gap-6">
+        <Reveal delay={0.3} className="mt-7 flex flex-wrap items-center gap-3 md:gap-6">
           <Magnetic>
             <Link
               href="/#projects"
@@ -39,13 +42,13 @@ export async function Hero() {
               <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
             </Link>
           </Magnetic>
-          {/* The same page as "now" in the header */}
+
           <Magnetic>
             <Link
-              href="/now"
+              href="/#contact"
               className="group inline-flex items-center gap-2 border border-line px-6 py-3 text-sm font-medium text-fg transition-[border-color,color] duration-300 hover:border-accent hover:text-accent"
             >
-              {nav("now")}
+              {t("write")}
               <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5">→</span>
             </Link>
           </Magnetic>
@@ -54,7 +57,7 @@ export async function Hero() {
         <LiteHint />
       </HeroFrame>
       {/* Outside the frame, which stays hidden while the intro is up */}
-      <Intro hint={t("scroll")} />
+      <Intro hint={t("scroll")} skip={t("skip")} />
     </>
   );
 }

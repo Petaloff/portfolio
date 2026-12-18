@@ -13,7 +13,7 @@ export function Words({ text, delay = 0 }: { text: string; delay?: number }) {
       <span aria-hidden>
         {words.map((w, i) => (
           <Fragment key={i}>
-            <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <span className="inline-block max-w-full overflow-hidden pb-[0.08em] align-bottom">
               <motion.span
                 className="inline-block"
                 initial={reduce ? false : { y: "105%", rotate: 4 }}
