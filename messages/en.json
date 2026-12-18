@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Petaloff — fullstack developer",
-    "description": "Hi, I'm Petaloff. I write Discord bots, Minecraft mods and plugins on Fabric and Paper, and the odd Next.js site. Here are my projects, how they work, and a devlog."
+    "description": "Hi, I'm Petaloff. I write Discord bots, Minecraft mods and plugins on Fabric and Paper, and the odd Next.js site. Here are my projects, how they work, and a devlog.",
+    "jobTitle": "Full-stack developer"
   },
   "nav": {
     "about": "About",
@@ -13,14 +14,20 @@
     "minecraft": "Minecraft",
     "now": "Now",
     "changelog": "Changelog",
-    "guestbook": "Guestbook"
+    "guestbook": "Guestbook",
+    "menu": "Menu",
+    "search": "Find a section",
+    "close": "Close",
+    "empty": "No matches. Try a different name."
   },
   "hero": {
     "kicker": "Hi, I'm Petaloff",
-    "title": "I write Discord bots and Minecraft mods",
-    "lead": "I like bots that quietly run on a thousand servers and mods you want to install twice. That's what I make.",
-    "cta": "See what I've built",
-    "scroll": "Keep scrolling"
+    "title": "Minecraft mods and Discord bots",
+    "lead": "I like automating repetitive tasks. I built PetaSorter to sort items into chests in my Minecraft world.",
+    "cta": "Projects",
+    "scroll": "Keep scrolling",
+    "write": "Get in touch",
+    "skip": "Skip intro"
   },
   "about": {
     "title": "About",
@@ -33,13 +40,14 @@
     "case": "How it went",
     "source": "Source",
     "back": "All projects",
-    "downloads": "downloads",
-    "stars": "stars",
     "discord": "Discord",
     "minecraft": "Minecraft",
     "web": "Web",
     "clearTag": "×",
-    "empty": "Nothing here. Try another filter."
+    "empty": "Nothing here. Try another filter.",
+    "download": "Download",
+    "starCount": "{count, plural, one {# star} other {# stars}}",
+    "downloadCount": "{count, plural, one {# download} other {# downloads}}"
   },
   "stats": {
     "title": "A few numbers",
@@ -64,7 +72,10 @@
   },
   "contact": {
     "title": "Let's talk",
-    "lead": "Got an idea, a bug, or just want to chat? Message me on Discord or Telegram, that's where I answer fastest."
+    "lead": "Want to talk about a project, report a bug or just chat? Message me on Discord.",
+    "command": "Command",
+    "unknown": "Unknown command. Type help.",
+    "run": "Run"
   },
   "discord": {
     "online": "online",
@@ -117,7 +128,8 @@
   "changelog": {
     "title": "Changelog",
     "lead": "All my releases in one place: mods from Modrinth and projects from GitHub. The feed refreshes hourly.",
-    "empty": "No releases yet, or Modrinth and GitHub aren't answering right now."
+    "empty": "No published releases yet.",
+    "unavailable": "Some updates are unavailable. Check GitHub releases or try again later."
   },
   "easter": {
     "given": "Gave 64 [Voxel] to You"
@@ -152,5 +164,12 @@
     "signIn": "I'm with the crew, sign in with GitHub",
     "signedIn": "You're signed in as {name}, but this account has no access to the site.",
     "signOut": "Sign out"
+  },
+  "sorter": {
+    "filter": "Choose a hopper filter",
+    "iron": "Iron",
+    "gold": "Gold",
+    "chest": "Into the chest",
+    "stream": "Downstream"
   }
 }

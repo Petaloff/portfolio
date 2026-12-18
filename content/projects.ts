@@ -18,42 +18,51 @@ export type Project = {
   story?: { ru: string; en: string }; // plain text case study, paragraphs split by blank lines
 };
 
+export const sorter: Project = {
+  slug: "petasorter",
+  title: "PetaSorter",
+  categories: ["minecraft"],
+  tags: ["Fabric", "Kotlin", "Minecraft 26.3"],
+  repo: "Petaloff/PetaSorter",
+  year: 2026,
+  summary: {
+    ru: "Сделал мод для своего мира в Minecraft. Воронки сортируют предметы из водяного канала, а заполнители укладывают их в шалкеры.",
+    en: "I made this mod for my survival world. Hoppers sort items from a water stream and loaders pack them into shulker boxes.",
+  },
+  url: "https://github.com/Petaloff/PetaSorter/releases/latest",
+  caseStudy: true,
+  story: {
+    ru: "Поставь сортирующую воронку на дно водяного канала и задай фильтр. Например, если выбрать железо, воронка заберёт железные слитки, а золото проплывёт дальше. Направление выхода задаёшь сам.\n\nУ базовой воронки девять ячеек фильтра. У незеритовой их 64, и за один раз она передаёт целый стак. В моде есть и другие блоки, включая автокрафтер и заполнитель шалкеров.\n\nЭто был эксперимент с ИИ. Я поставил задачу, а весь код мода сгенерировала нейросеть. Первый вариант занял около 30 минут.",
+    en: "Place a sorting hopper in the floor of a water channel and set its filter. If you choose iron, the hopper collects iron ingots and lets gold float past. You choose the output direction.\n\nThe basic hopper has nine filter slots. The netherite tier has 64 and moves a full stack at once. The mod also adds an autocrafter and a shulker box loader.\n\nI built this as an AI experiment. I described the task and AI generated all the code. The first version took about 30 minutes.",
+  },
+};
+
+// The live CMS still points to a removed Modrinth listing. Keep unrelated
+// projects and subsequent edits to this project, including custom stories.
+export function publicProject(p: Project): Project {
+  if (p.repo?.toLowerCase() !== sorter.repo?.toLowerCase() || p.url !== "https://modrinth.com/mod/petasorter") return p;
+  return {
+    ...p,
+    url: sorter.url,
+    modrinth: undefined,
+    caseStudy: true,
+    story: p.story ?? sorter.story,
+    tags: p.tags.join(",") === "Mod,Fabric,Storage" ? sorter.tags : p.tags,
+    summary: {
+      ru:
+        p.summary.ru.startsWith("Простой мод целиком написанный ИИ.") && p.summary.ru.endsWith("за 30 минут.")
+          ? sorter.summary.ru
+          : p.summary.ru,
+      en:
+        p.summary.en.startsWith("A simple mod entirely written by AI.") && p.summary.en.endsWith("in 30 minutes.")
+          ? sorter.summary.en
+          : p.summary.en,
+    },
+  };
+}
+
 export const projects: Project[] = [
-  {
-    slug: "example-bot",
-    categories: ["discord"],
-    title: "Example Bot",
-    summary: {
-      ru: "Черновик: Discord-бот для модерации и музыки. Замените на реальный проект.",
-      en: "Draft: a Discord bot for moderation and music. Replace with a real project.",
-    },
-    tags: ["discord.js", "TypeScript", "PostgreSQL"],
-    year: 2026,
-    caseStudy: true,
-  },
-  {
-    slug: "example-mod",
-    categories: ["minecraft"],
-    title: "Example Mod",
-    summary: {
-      ru: "Черновик: мод на Fabric, добавляющий новые механики. Замените на реальный проект.",
-      en: "Draft: a Fabric mod that adds new mechanics. Replace with a real project.",
-    },
-    tags: ["Fabric", "Java", "Mixin"],
-    year: 2025,
-    caseStudy: true,
-  },
-  {
-    slug: "example-plugin",
-    categories: ["minecraft"],
-    title: "Example Plugin",
-    summary: {
-      ru: "Черновик: плагин для Paper-сервера.",
-      en: "Draft: a plugin for Paper servers.",
-    },
-    tags: ["Paper", "Kotlin"],
-    year: 2025,
-  },
+  sorter,
   {
     slug: "portfolio",
     categories: ["web"],

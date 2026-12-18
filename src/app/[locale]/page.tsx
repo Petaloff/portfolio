@@ -9,6 +9,7 @@ import { Minecraft } from "@/components/sections/Minecraft";
 import { Projects } from "@/components/sections/Projects";
 import { Stack } from "@/components/sections/Stack";
 import { absolute, personRef, personSchema } from "@/lib/seo";
+import { serverAddress } from "@/lib/minecraft";
 import { site, stack } from "@/lib/site";
 
 export default async function Home() {
@@ -20,7 +21,7 @@ export default async function Home() {
         data={{
           "@graph": [
             personSchema(
-              t("hero.kicker"),
+              t("meta.jobTitle"),
               t("meta.description"),
               stack.flatMap((g) => g.items),
             ),
@@ -41,7 +42,7 @@ export default async function Home() {
       <Projects />
       <Activity />
       <Stack />
-      <Minecraft />
+      {serverAddress && <Minecraft />}
       <LatestPosts />
       <Contact />
     </>

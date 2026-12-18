@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { contacts } from "@/lib/site";
+import { Terminal } from "../Terminal";
 import { EditorWindow } from "./EditorWindow";
 
 // Contacts as a terminal session: one command per channel
@@ -34,10 +35,7 @@ export async function Contact() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-muted">
-          <span className="text-accent">petaloff@dev</span>:~${" "}
-          <span className="inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-fg" />
-        </p>
+        <Terminal />
       </div>
     </EditorWindow>
   );

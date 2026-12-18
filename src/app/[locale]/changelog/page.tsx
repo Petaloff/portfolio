@@ -16,7 +16,7 @@ const sourceLabel: Record<Release["source"], string> = { modrinth: "Modrinth", g
 export default async function ChangelogPage() {
   const t = await getTranslations("changelog");
   const locale = await getLocale();
-  const releases = await getReleases();
+  const { releases, incomplete } = await getReleases();
 
   // Group by month so the timeline reads like a changelog
   const months = new Map<string, Release[]>();
@@ -32,7 +32,15 @@ export default async function ChangelogPage() {
         <p className="mt-6 mb-16 max-w-lg text-muted">{t("lead")}</p>
       </Reveal>
 
-      {releases.length === 0 && <p className="font-mono text-sm text-muted">{t("empty")}</p>}
+      {incomplete && (
+        <p className="mb-6 font-mono text-sm text-muted">
+          {t("unavailable")}{" "}
+          <a href="https://github.com/Petaloff/PetaSorter/releases" className="text-accent hover:underline">
+            PetaSorter ↗
+          </a>
+        </p>
+      )}
+      {!incomplete && releases.length === 0 && <p className="font-mono text-sm text-muted">{t("empty")}</p>}
 
       {[...months].map(([month, items]) => (
         <section key={month} className="mb-12">

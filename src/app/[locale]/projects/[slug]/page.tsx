@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
+import { SorterDemo } from "@/components/SorterDemo";
 import { JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/Reveal";
 import { Link } from "@/i18n/navigation";
@@ -98,7 +99,20 @@ async function ProjectCase({ params }: { params: Params }) {
             ))}
           </ul>
         </Reveal>
+        <div className="mt-6 flex flex-wrap gap-5 text-sm text-accent">
+          {project.repo && (
+            <a href={`https://github.com/${project.repo}`} className="hover:underline">
+              {t("source")} ↗
+            </a>
+          )}
+          {project.url && (
+            <a href={project.url} className="hover:underline">
+              {project.url.endsWith("/releases/latest") ? t("download") : new URL(project.url).hostname} ↗
+            </a>
+          )}
+        </div>
       </header>
+      {project.repo?.toLowerCase() === "petaloff/petasorter" && <SorterDemo />}
       <div className="prose-mdx">
         {study.Content ? <study.Content /> : paragraphs(study.story).map((p, i) => <p key={i}>{p}</p>)}
       </div>

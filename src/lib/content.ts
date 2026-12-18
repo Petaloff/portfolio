@@ -4,7 +4,7 @@ import path from "node:path";
 import { evaluate } from "@mdx-js/mdx";
 import type { ComponentType } from "react";
 import * as runtime from "react/jsx-runtime";
-import type { Project } from "../../content/projects";
+import { publicProject, type Project } from "../../content/projects";
 import type { Locale } from "@/i18n/routing";
 import { useMDXComponents } from "@/mdx-components";
 import { stripMeta, type StoredPost } from "./admin/posts";
@@ -87,11 +87,11 @@ export async function getEditablePosts(): Promise<(StoredPost & { file: boolean 
 }
 
 export async function getProjects(): Promise<Project[]> {
-  return [...(await getProjectList())].sort((a, b) => b.year - a.year);
+  return (await getProjectList()).map(publicProject).sort((a, b) => b.year - a.year);
 }
 
 export async function getProject(slug: string) {
-  return (await getProjectList()).find((p) => p.slug === slug) ?? null;
+  return (await getProjects()).find((p) => p.slug === slug) ?? null;
 }
 
 const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");

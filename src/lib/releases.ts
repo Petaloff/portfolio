@@ -1,4 +1,6 @@
 import { cacheLife } from "next/cache";
+import { githubJson } from "./github";
+import { getProjectList } from "./cms";
 import { site } from "./site";
 
 export type Release = {
@@ -24,10 +26,6 @@ async function getJson<T>(url: string, headers: HeadersInit = {}): Promise<T | n
     return null;
   }
 }
-
-const githubHeaders: HeadersInit = process.env.GITHUB_TOKEN
-  ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-  : {};
 
 type ModrinthProject = { id: string; slug: string; title: string; versions: string[] };
 type ModrinthVersion = {
@@ -61,16 +59,17 @@ function teaser(text: string | null) {
   return plain ? (plain.length > 180 ? `${plain.slice(0, 180)}…` : plain) : null;
 }
 
-async function modrinthReleases(): Promise<Release[]> {
+async function modrinthReleases(): Promise<Release[] | null> {
   const projects = await getJson<ModrinthProject[]>(`https://api.modrinth.com/v2/user/${site.modrinth}/projects`);
-  if (!projects?.length) return [];
+  if (!projects) return null;
   const ids = projects.flatMap((p) => p.versions).slice(-100);
   if (!ids.length) return [];
   const versions = await getJson<ModrinthVersion[]>(
     `https://api.modrinth.com/v2/versions?ids=${encodeURIComponent(JSON.stringify(ids))}`,
   );
   const byId = new Map(projects.map((p) => [p.id, p]));
-  return (versions ?? []).flatMap((v) => {
+  if (!versions) return null;
+  return versions.flatMap((v) => {
     const project = byId.get(v.project_id);
     if (!project) return [];
     return [
@@ -88,24 +87,48 @@ async function modrinthReleases(): Promise<Release[]> {
   });
 }
 
-async function githubReleases(): Promise<Release[]> {
-  const repos = await getJson<GithubRepo[]>(
-    `https://api.github.com/users/${site.github}/repos?per_page=100&sort=pushed`,
-    githubHeaders,
-  );
-  // Only the most recently active repos, to stay well inside the rate limit
-  const active = (repos ?? []).filter((r) => !r.fork).slice(0, 8);
+// Keep featured repos in the feed even if the user listing fails or a repo
+// drops out of the eight most recently pushed projects.
+async function githubReleases() {
+  const [repos, projects] = await Promise.all([
+    githubJson<GithubRepo[]>(`users/${site.github}/repos?per_page=100&sort=pushed`),
+    getProjectList(),
+  ]);
+  const names = new Set<string>();
+  const publicNames = new Map((repos ?? []).map((repo) => [repo.full_name.toLowerCase(), repo.name]));
+  for (const { repo } of projects) {
+    if (repo && /^[\w-]+\/[\w.-]+$/.test(repo) && repo.split("/")[0].toLowerCase() === site.github.toLowerCase())
+      names.add(repo.toLowerCase());
+  }
+  for (const repo of repos ?? []) if (!repo.fork) names.add(repo.full_name.toLowerCase());
+
+  let incomplete = !repos;
   const lists = await Promise.all(
-    active.map(async (repo) => {
-      const releases = await getJson<GithubRelease[]>(
-        `https://api.github.com/repos/${repo.full_name}/releases?per_page=5`,
-        githubHeaders,
-      );
-      return (releases ?? [])
+    [...names].slice(0, 8).map(async (name) => {
+      const releases = await githubJson<GithubRelease[]>(`repos/${name}/releases?per_page=5`, publicNames.has(name));
+      if (!releases) {
+        incomplete = true;
+        // Last verified public release. Never override a successful (even empty) API response.
+        if (name === "petaloff/petasorter")
+          return [
+            {
+              source: "github" as const,
+              project: "PetaSorter",
+              version: "Beta",
+              title: "PetaSorter-1.4.2-BETA",
+              date: "2026-10-22T12:16:18Z",
+              url: "https://github.com/Petaloff/PetaSorter/releases/tag/Beta",
+              notes: null,
+              targets: ["Fabric", "26.3"],
+            },
+          ];
+        return [];
+      }
+      return releases
         .filter((r) => !r.draft)
         .map((r) => ({
           source: "github" as const,
-          project: repo.name,
+          project: publicNames.get(name) ?? name.split("/")[1],
           version: r.tag_name,
           title: r.name || r.tag_name,
           date: r.published_at,
@@ -115,14 +138,15 @@ async function githubReleases(): Promise<Release[]> {
         }));
     }),
   );
-  return lists.flat();
+  return { releases: lists.flat(), incomplete };
 }
 
-// Modrinth versions and GitHub releases merged into one newest-first feed
-export async function getReleases(): Promise<Release[]> {
+export async function getReleases() {
   "use cache";
-  cacheLife("hours");
-
-  const [mods, repos] = await Promise.all([modrinthReleases(), githubReleases()]);
-  return [...mods, ...repos].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
+  const [mods, github] = await Promise.all([modrinthReleases(), githubReleases()]);
+  const incomplete = mods === null || github.incomplete;
+  if (incomplete) cacheLife("minutes");
+  else cacheLife("hours");
+  const releases = [...(mods ?? []), ...github.releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
+  return { releases, incomplete };
 }

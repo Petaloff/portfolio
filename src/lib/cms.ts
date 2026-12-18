@@ -66,7 +66,18 @@ export async function getMessageOverrides(locale: Locale): Promise<FlatMessages>
   "use cache";
   cacheTag(TAGS.messages);
   cacheLife("max");
-  return (await read<FlatMessages>(keys.messages(locale))) ?? {};
+  const overrides = { ...(await read<FlatMessages>(keys.messages(locale))) };
+  // Discard only the old launch placeholders. Leave later admin edits intact.
+  for (const key of ["hero.lead", "about.body"]) {
+    if (/^(?:soon[,\s.…]*)+$/i.test(overrides[key]?.trim() ?? "")) delete overrides[key];
+  }
+  if (/^Kotlin, kotlin, kotlin(?:…|\.\.\.)$/.test(overrides["hero.title"])) delete overrides["hero.title"];
+  if (
+    overrides["contact.lead"] ===
+    "Есть идея, нашел баг, хочешь заказать разработку проекта или просто хочешь поболтать? Пиши в Discord или Telegram."
+  )
+    delete overrides["contact.lead"];
+  return overrides;
 }
 
 export async function getMessages(locale: Locale): Promise<MessageTree> {

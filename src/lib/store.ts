@@ -60,7 +60,12 @@ function detectMode(): RenderMode {
 
 export const modeStore = createStore<RenderMode>(
   "render-mode",
-  (saved) => (saved === "full" || saved === "lite" ? saved : detectMode()),
+  (saved) =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "lite"
+      : saved === "full" || saved === "lite"
+        ? saved
+        : detectMode(),
   "lite",
 );
 export const useRenderMode = () => useStore(modeStore);
