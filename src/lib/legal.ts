@@ -11,7 +11,7 @@ export const legalDefaults: Record<LegalDoc, Record<Locale, string>> = {
 
 Гостевая книга открыта для всех, кто вошёл через Discord или GitHub. Пиши что хочешь, но без оскорблений, спама, рекламы и чужих личных данных. Я могу удалить любую запись без объяснений, если она нарушает эти правила или просто выглядит подозрительно.
 
-Когда ты входишь, я сохраняю только твой ник, аватарку и то, через какой сервис ты вошёл. Пароли и почта ко мне не попадают. Запись в гостевой видят все посетители сайта.
+Когда ты входишь, я сохраняю твой ник, аватарку и то, через какой сервис ты вошёл. Пароли и почта ко мне не попадают. Запись в гостевой видят все посетители сайта.
 
 Код моих проектов лежит на GitHub под их собственными лицензиями. Тексты, картинки и дизайн сайта мои, если хочешь что-то использовать, просто напиши.
 
@@ -22,7 +22,7 @@ export const legalDefaults: Record<LegalDoc, Record<Locale, string>> = {
 
 The guestbook is open to anyone signed in with Discord or GitHub. Write what you like, but no insults, spam, ads or other people's personal data. I can remove any entry without explanation if it breaks these rules or just looks off.
 
-When you sign in I keep only your username, avatar and which service you used. Passwords and email never reach me. Guestbook entries are visible to every visitor.
+When you sign in I keep your username, avatar and which service you used. Passwords and email never reach me. Guestbook entries are visible to every visitor.
 
 The code of my projects lives on GitHub under its own licenses. The site's texts, images and design are mine; if you want to reuse something, just ask.
 

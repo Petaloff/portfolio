@@ -1,5 +1,6 @@
 "use client";
 
+import { unlock } from "@/lib/preferences";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { post, type PostState } from "@/app/[locale]/guestbook/actions";
@@ -10,7 +11,10 @@ export function GuestbookForm({ max, name, image }: { max: number; name: string;
   const [text, setText] = useState("");
   const [state, action, pending] = useActionState(async (prev: PostState, data: FormData) => {
     const next = await post(prev, data);
-    if (!next) setText("");
+    if (!next) {
+      setText("");
+      unlock("guest");
+    }
     return next;
   }, null);
 

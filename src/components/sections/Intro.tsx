@@ -64,7 +64,7 @@ export function Intro({ hint, skip }: { hint: string; skip: string }) {
     const settling = () => performance.now() < settleUntil;
     // The hero, once the intro has gone: a scroll down there glides on to the
     // first section rather than stopping halfway
-    const firstSection = () => document.getElementById("about");
+    const firstSection = () => document.querySelector<HTMLElement>("main section[id]");
     const inHero = () => {
       const el = firstSection();
       return !!el && scrollY < Math.min(innerHeight * 0.5, el.getBoundingClientRect().top + scrollY - 72 - 40);

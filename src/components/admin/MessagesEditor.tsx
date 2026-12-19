@@ -1,4 +1,5 @@
 "use client";
+import { Draft } from "./Draft";
 
 import { useState, useTransition } from "react";
 import { resetMessages, saveMessages } from "@/app/[locale]/admin/actions";
@@ -64,6 +65,7 @@ function LocaleForm({ locale, defaults, overrides }: Props) {
           );
         })}
       </div>
+      <Draft id={"messages:" + locale} state={state} />
     </form>
   );
 }

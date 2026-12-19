@@ -5,12 +5,20 @@ import type { Locale } from "@/i18n/routing";
 import { applyOverrides, type FlatMessages, type MessageTree } from "./admin/messages";
 import type { StoredPost } from "./admin/posts";
 import { legalDefaults, type LegalDoc } from "./legal";
+import { publish } from "./revisions";
+import { defaults, type Settings } from "./settings";
 import { redis } from "./redis";
 
 // Content the owner edits in the admin panel. Each reader falls back to the
 // files in the repo when Redis is not set up, empty or unreachable
 
-export const TAGS = { projects: "projects", posts: "posts", messages: "messages", legal: "legal" } as const;
+export const TAGS = {
+  settings: "settings",
+  projects: "projects",
+  posts: "posts",
+  messages: "messages",
+  legal: "legal",
+} as const;
 
 const keys = {
   projects: "content:projects",
@@ -37,11 +45,11 @@ export async function getProjectList(): Promise<Project[]> {
 }
 
 export async function saveProjectList(list: Project[]) {
-  await redis!.set(keys.projects, list);
+  await publish(keys.projects, list);
 }
 
 export async function resetProjectList() {
-  await redis!.del(keys.projects);
+  await publish(keys.projects, null);
 }
 
 // Posts written in the admin panel, drafts included
@@ -54,8 +62,8 @@ export async function getStoredPosts(): Promise<StoredPost[]> {
 }
 
 export async function saveStoredPosts(list: StoredPost[]) {
-  if (list.length === 0) await redis!.del(keys.posts);
-  else await redis!.set(keys.posts, list);
+  if (list.length === 0) await publish(keys.posts, null);
+  else await publish(keys.posts, list);
 }
 
 export async function defaultMessages(locale: Locale): Promise<MessageTree> {
@@ -85,8 +93,8 @@ export async function getMessages(locale: Locale): Promise<MessageTree> {
 }
 
 export async function saveMessageOverrides(locale: Locale, overrides: FlatMessages) {
-  if (Object.keys(overrides).length === 0) await redis!.del(keys.messages(locale));
-  else await redis!.set(keys.messages(locale), overrides);
+  if (Object.keys(overrides).length === 0) await publish(keys.messages(locale), null);
+  else await publish(keys.messages(locale), overrides);
 }
 
 export async function getLegal(doc: LegalDoc, locale: Locale): Promise<string> {
@@ -98,6 +106,13 @@ export async function getLegal(doc: LegalDoc, locale: Locale): Promise<string> {
 }
 
 export async function saveLegal(doc: LegalDoc, locale: Locale, text: string) {
-  if (!text.trim() || text === legalDefaults[doc][locale]) await redis!.del(keys.legal(doc, locale));
-  else await redis!.set(keys.legal(doc, locale), text);
+  if (!text.trim() || text === legalDefaults[doc][locale]) await publish(keys.legal(doc, locale), null);
+  else await publish(keys.legal(doc, locale), text);
+}
+
+export async function getSettings(): Promise<Settings> {
+  "use cache";
+  cacheTag(TAGS.settings);
+  cacheLife("max");
+  return (await read<Settings>("content:settings")) ?? defaults;
 }

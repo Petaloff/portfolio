@@ -3,6 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSession, authEnabled, authProviders, authSecret } from "@/auth";
 import { GuestbookForm } from "@/components/guestbook/GuestbookForm";
+import { Reactions } from "@/components/guestbook/Reactions";
+import { threads, symbols, type Entry } from "@/lib/guestbook";
 import { DeleteEntry } from "@/components/guestbook/DeleteEntry";
 import { Reveal } from "@/components/Reveal";
 import { getEntries, MAX_LENGTH, storageEnabled } from "@/lib/guestbook";
@@ -56,14 +58,8 @@ async function Composer() {
   );
 }
 
-async function AdminTools({ id }: { id: string }) {
-  const session = authEnabled ? await getSession() : null;
-  return session?.user.admin ? <DeleteEntry id={id} /> : null;
-}
-
 export default async function GuestbookPage() {
   const t = await getTranslations("guestbook");
-  const locale = await getLocale();
   const entries = await getEntries();
   const enabled = authEnabled && storageEnabled;
   // Names only, never values: tells the owner which setting is still missing
@@ -93,10 +89,30 @@ export default async function GuestbookPage() {
         )}
       </div>
 
-      <ol className="mt-10 divide-y divide-line/60 border-y border-line/60">
+      <Suspense fallback={<p role="status">…</p>}>
+        <Board entries={entries} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Board({ entries }: { entries: Entry[] }) {
+  const t = await getTranslations("guestbook"),
+    locale = await getLocale(),
+    en = locale === "en";
+  const session = authEnabled ? await getSession() : null;
+  const rows = await threads(entries, session?.user.id);
+  const authors = new Set(entries.map((e) => e.provider + ":" + e.name.toLowerCase())).size;
+  const palette = ["text-accent", "text-sky-300", "text-amber-200", "text-purple-300", "text-rose-300"];
+  return (
+    <>
+      <p className="mt-10 font-mono text-xs text-muted">
+        {en ? "Authors" : "Авторов"} · {authors} / {en ? "Messages" : "Сообщений"} · {entries.length}
+      </p>
+      <ol className="mt-4 space-y-3">
         {entries.length === 0 && <li className="py-8 font-mono text-sm text-muted">{t("empty")}</li>}
-        {entries.map((e) => (
-          <li key={e.id} className="flex gap-4 py-5">
+        {rows.map(({ entry: e, reply, mine, pinned, counts }) => (
+          <li key={e.id} className="flex gap-3 border border-line bg-surface/70 p-4">
             {e.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={e.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 bg-line" />
@@ -105,22 +121,38 @@ export default async function GuestbookPage() {
             )}
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs text-muted">
-                <span className="text-sm text-fg">{e.name}</span>
+                <span className={palette[e.name.charCodeAt(0) % palette.length]}>&lt;{e.name}&gt;</span>
+                {e.role && (
+                  <b className="text-accent">
+                    {e.role === "owner"
+                      ? en
+                        ? "Owner · Developer"
+                        : "Владелец · Разработчик"
+                      : en
+                        ? "Developer"
+                        : "Разработчик"}
+                  </b>
+                )}
+                {pinned && <span className="text-amber-300">{en ? "Pinned" : "Закреплено"}</span>}
                 <span>{providerLabel[e.provider]}</span>
                 <time dateTime={new Date(e.at).toISOString()}>
                   {new Date(e.at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
                 </time>
-                {enabled && (
-                  <Suspense>
-                    <AdminTools id={e.id} />
-                  </Suspense>
-                )}
+                {session?.user.admin && <DeleteEntry id={e.id} />}
               </p>
               <p className="mt-1 break-words">{e.text}</p>
+              <Reactions
+                id={e.id}
+                reactions={symbols.map((symbol, i) => ({ symbol, count: counts[i], mine: symbol === mine }))}
+                owner={!!session?.user.owner}
+                signed={!!session}
+                pinned={pinned}
+                reply={reply}
+              />
             </div>
           </li>
         ))}
-      </ol>
-    </div>
+      </ol>{" "}
+    </>
   );
 }

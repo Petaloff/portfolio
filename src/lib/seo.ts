@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { routing, type Locale } from "@/i18n/routing";
+import { getSettings } from "./cms";
 import { contacts, site } from "./site";
 
 const ogLocale: Record<Locale, string> = { ru: "ru_RU", en: "en_US" };
@@ -27,7 +28,21 @@ type PageSeo = {
 
 // Canonical, hreflang, Open Graph and Twitter tags for a page. Child metadata replaces
 // these objects whole, so every page builds them here instead of relying on the layout
-export function pageMetadata({ locale, path, title, socialTitle, description, onlyIn, article }: PageSeo): Metadata {
+export async function pageMetadata({
+  locale,
+  path,
+  title,
+  socialTitle,
+  description,
+  onlyIn,
+  article,
+}: PageSeo): Promise<Metadata> {
+  const override = (await getSettings()).seo[locale + (path || "/")];
+  if (override?.title) {
+    if (path) title = override.title;
+    else socialTitle = override.title;
+  }
+  description = override?.description || description;
   const canonicalLocale = onlyIn ?? locale;
   const url = `/${canonicalLocale}${path}`;
   const shareTitle = socialTitle ?? (title && `${title} · ${site.name}`);
@@ -57,7 +72,7 @@ export const absolute = (path = "") => `${site.url}${path}`;
 
 export const personRef = { "@id": absolute("/#person") };
 
-export function personSchema(jobTitle: string, description: string, knowsAbout: string[]) {
+export function personSchema(jobTitle: string, description: string, knowsAbout: string[], channels = contacts) {
   return {
     "@type": "Person",
     ...personRef,
@@ -67,7 +82,7 @@ export function personSchema(jobTitle: string, description: string, knowsAbout: 
     jobTitle,
     description,
     knowsAbout,
-    sameAs: contacts.map((c) => c.href).filter((href) => href.startsWith("https://")),
+    sameAs: channels.map((c) => c.href).filter((href) => href.startsWith("https://")),
   };
 }
 

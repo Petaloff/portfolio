@@ -1,4 +1,5 @@
 "use client";
+import { usePreferences, themes } from "@/lib/preferences";
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,8 @@ export function Head({ skin }: { skin?: string }) {
   const timer = useMemo(() => new THREE.Timer(), []);
   const [model, setModel] = useState<Model>(models.head);
   const layout = useMemo(() => fromModel(model, N), [model]);
-  const colors = useMemo(() => readColors(), []);
+  const { theme } = usePreferences();
+  const colors = useMemo(() => ({ ...readColors(), accent: new THREE.Color(themes[theme]) }), [theme]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   // Cubes start scattered and fly together the first time the head shows up
   const current = useRef<Float32Array | null>(null);

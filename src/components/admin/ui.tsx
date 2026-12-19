@@ -11,8 +11,9 @@ export const primary = `${button} border-accent text-accent hover:border-accent 
 export const danger = `${button} border-rose-400/40 text-rose-300 hover:border-rose-400 hover:text-rose-200`;
 
 const errors: Record<NonNullable<NonNullable<AdminState>["error"]>, string> = {
+  media: "Выбери PNG, JPEG, GIF, WebP, MP4 или WebM до 3 МБ",
   storage: "Redis не подключён, сохранять некуда",
-  input: "Что-то не так с данными формы",
+  input: "Проверь поля и формат ссылок. Нужен хотя бы один контакт с https:// или mailto:",
   icu: "Сломан синтаксис ICU в ключах",
   login: "Такого пользователя GitHub нет",
   github: "GitHub не ответил, попробуй ещё раз",

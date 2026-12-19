@@ -1,4 +1,5 @@
 "use client";
+import { usePreferences, themes } from "@/lib/preferences";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -27,6 +28,7 @@ const sections: Record<string, Shape> = {
   stack: "braces",
   minecraft: "pickaxe",
   blog: "hash",
+  terminal: "code",
   contact: "at",
 };
 type Shape = "name" | "scatter" | "head" | "code" | "city" | "braces" | "pickaxe" | "hash" | "at";
@@ -93,9 +95,15 @@ function Voxels({ name, onReady }: { name: string; onReady?: () => void }) {
     return f;
   };
 
-  const colors = useMemo(() => readColors(), []);
+  const { theme } = usePreferences();
+  const colors = useMemo(() => ({ ...readColors(), accent: new THREE.Color(themes[theme]) }), [theme]);
+
   const tint = useMemo(() => new THREE.Color(), []);
   const shown = useRef<{ shape: Shape | null; formation: Formation | null }>({ shape: null, formation: null });
+  useEffect(() => {
+    shown.current.formation = null;
+    invalidate();
+  }, [colors, invalidate]);
   const ready = useRef(false);
 
   // Animated per-frame buffers; start scattered so the name assembles on load

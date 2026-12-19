@@ -25,11 +25,15 @@ import { clearEntries, removeEntry } from "@/lib/guestbook";
 import { LEGAL_DOCS, type LegalDoc } from "@/lib/legal";
 import { getMaintenance, saveMaintenance } from "@/lib/maintenance";
 import { SKIN_TAG } from "@/lib/minecraft";
-import { storageEnabled } from "@/lib/redis";
+import { getSettings } from "@/lib/cms";
+import { parseSettings } from "@/lib/settings";
+import { publish, restore } from "@/lib/revisions";
+import { detectFormat, maxBytes } from "@/lib/projectMedia";
+import { redis, storageEnabled } from "@/lib/redis";
 
 export type AdminState = {
   ok?: true;
-  error?: ProjectError | PostError | "storage" | "icu" | "input" | "login" | "github";
+  error?: ProjectError | PostError | "media" | "storage" | "icu" | "input" | "login" | "github";
   keys?: string[];
 } | null;
 
@@ -64,8 +68,21 @@ export async function saveProject(_: AdminState, form: FormData): Promise<AdminS
   const parsed = parseProject(form);
   if ("error" in parsed) return { error: parsed.error };
   const original = String(form.get("original") ?? "") || null;
-  const result = upsertProject(await getProjectList(), parsed.project, original);
+  const list = await getProjectList();
+  const previous = list.find((p) => p.slug === original);
+  if (previous?.media && !form.has("removeMedia")) parsed.project.media = previous.media;
+  const result = upsertProject(list, parsed.project, original);
   if ("error" in result) return { error: result.error };
+  const file = form.get("media");
+  if (file instanceof File && file.size) {
+    if (file.size > maxBytes) return { error: "media" };
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const type = detectFormat(buffer);
+    if (!type || file.type !== type) return { error: "media" };
+    const id = crypto.randomUUID();
+    await redis!.set("media:" + id, { type, data: buffer.toString("base64") });
+    parsed.project.media = { id, video: type.startsWith("video/") };
+  }
   await saveProjectList(result.list);
   refresh(TAGS.projects);
   return { ok: true };
@@ -203,5 +220,38 @@ export async function removeMaintenanceUser(id: string): Promise<AdminState> {
 export async function refreshSkin(): Promise<AdminState> {
   await requireOwner();
   refresh(SKIN_TAG);
+  return { ok: true };
+}
+
+export async function saveSettings(_: AdminState, form: FormData): Promise<AdminState> {
+  const blocked = await guard();
+  if (blocked) return blocked;
+  const next = parseSettings(form, await getSettings(), new Date().toISOString().slice(0, 10));
+  if (!next) return { error: "input" };
+  await publish("content:settings", next);
+  refresh(TAGS.settings);
+  return { ok: true };
+}
+export async function restoreVersion(id: string): Promise<AdminState> {
+  const blocked = await guard();
+  if (blocked) return blocked;
+  const tag = await restore(id);
+  if (!tag) return { error: "input" };
+  refresh(tag);
+  return { ok: true };
+}
+export async function reorderProjects(slugs: string[]): Promise<AdminState> {
+  const blocked = await guard();
+  if (blocked) return blocked;
+  const projects = await getProjectList();
+  if (
+    !Array.isArray(slugs) ||
+    slugs.length !== projects.length ||
+    new Set(slugs).size !== slugs.length ||
+    !projects.every((p) => slugs.includes(p.slug))
+  )
+    return { error: "input" };
+  await saveProjectList(slugs.map((s) => projects.find((p) => p.slug === s)!));
+  refresh(TAGS.projects);
   return { ok: true };
 }
