@@ -8,6 +8,9 @@ import { locale as rootLocale } from "next/root-params";
 import { Analytics } from "@/components/Analytics";
 import { EasterEgg } from "@/components/EasterEgg";
 import { Footer } from "@/components/Footer";
+import { PagePixels } from "@/components/PagePixels";
+import { getSettings } from "@/lib/cms";
+import { Experience } from "@/components/Preferences";
 import { Header } from "@/components/Header";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -33,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale();
   return {
     metadataBase: new URL(site.url),
-    title: { default: t("title"), template: `%s · ${site.name}` },
+    title: { default: (await getSettings()).seo[locale + "/"]?.title || t("title"), template: `%s · ${site.name}` },
     applicationName: site.name,
     authors: [{ name: site.name, url: site.url }],
     creator: site.name,
@@ -56,7 +59,12 @@ export async function generateMetadata(): Promise<Metadata> {
       yandex: process.env.YANDEX_VERIFICATION || undefined,
     },
     // Defaults for the home page, every other page sets its own canonical and hreflang
-    ...pageMetadata({ locale: locale as Locale, path: "", socialTitle: t("title"), description: t("description") }),
+    ...(await pageMetadata({
+      locale: locale as Locale,
+      path: "",
+      socialTitle: t("title"),
+      description: t("description"),
+    })),
   };
 }
 
@@ -90,6 +98,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           <Overlay />
           <Analytics />
           <EasterEgg />
+          <Suspense>
+            <Experience />
+            <PagePixels />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

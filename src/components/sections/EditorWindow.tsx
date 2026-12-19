@@ -1,4 +1,5 @@
 import { cache, type ReactNode } from "react";
+import { getSettings } from "@/lib/cms";
 import { getPosts } from "@/lib/content";
 import { getContributions } from "@/lib/contributions";
 import { serverAddress } from "@/lib/minecraft";
@@ -13,7 +14,8 @@ const files = [
   { id: "stack", name: "stack.ts", lang: "TypeScript" },
   { id: "minecraft", name: "server.properties", lang: "Properties" },
   { id: "blog", name: "blog.log", lang: "Git Log" },
-  { id: "contact", name: "contact.sh", lang: "Shell" },
+  { id: "terminal", name: "terminal.sh", lang: "Shell" },
+  { id: "contact", name: "contacts.md", lang: "Markdown" },
 ] as const;
 
 type FileId = (typeof files)[number]["id"];
@@ -25,12 +27,15 @@ const commentPrefix: Record<FileId, string> = {
   stack: "//",
   minecraft: "#",
   blog: "#",
-  contact: "$",
+  terminal: "$",
+  contact: "#",
 };
 
 const visibleFiles = cache(async () => {
   const [posts, activity] = await Promise.all([getPosts(), getContributions()]);
+  const { hidden } = await getSettings();
   return files.filter(({ id }) => {
+    if (hidden.includes(id)) return false;
     if (id === "blog") return posts.length > 0;
     if (id === "minecraft") return !!serverAddress;
     if (id === "activity") return !!activity?.days.length;

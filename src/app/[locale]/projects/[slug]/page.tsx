@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
+import { ProjectMedia } from "@/components/ProjectMedia";
 import { SorterDemo } from "@/components/SorterDemo";
 import { JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/Reveal";
@@ -112,6 +113,7 @@ async function ProjectCase({ params }: { params: Params }) {
           )}
         </div>
       </header>
+      <ProjectMedia project={project} />
       {project.repo?.toLowerCase() === "petaloff/petasorter" && <SorterDemo />}
       <div className="prose-mdx">
         {study.Content ? <study.Content /> : paragraphs(study.story).map((p, i) => <p key={i}>{p}</p>)}

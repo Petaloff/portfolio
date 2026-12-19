@@ -3,6 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { unlock } from "@/lib/preferences";
+import { useCalm } from "@/lib/media";
 import { burst } from "@/lib/scene";
 
 const KONAMI = [
@@ -30,6 +32,7 @@ const drops = Array.from({ length: 36 }, (_, i) => ({
 
 // Konami code or typing "/give" scatters the 3D voxels and rains blocks
 export function EasterEgg() {
+  const calm = useCalm();
   const t = useTranslations("easter");
   const [run, setRun] = useState(0);
 
@@ -45,13 +48,21 @@ export function EasterEgg() {
       if (konami === KONAMI.length || typed === GIVE) {
         konami = 0;
         typed = "";
-        burst();
-        setRun((r) => r + 1);
+        activate();
       }
     };
+    function activate() {
+      unlock("secret");
+      if (!calm) burst();
+      setRun((r) => r + 1);
+    }
+    addEventListener("petaloff:secret", activate);
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, []);
+    return () => {
+      removeEventListener("petaloff:secret", activate);
+      removeEventListener("keydown", onKey);
+    };
+  }, [calm]);
 
   useEffect(() => {
     if (!run) return;
@@ -63,16 +74,17 @@ export function EasterEgg() {
     <AnimatePresence>
       {run > 0 && (
         <motion.div key={run} className="pointer-events-none fixed inset-0 z-50 overflow-hidden" exit={{ opacity: 0 }}>
-          {drops.map((d, i) => (
-            <motion.span
-              key={i}
-              className={`absolute top-0 ${d.accent ? "bg-accent" : "bg-fg"}`}
-              style={{ left: `${d.left}%`, width: d.size, height: d.size }}
-              initial={{ y: -40, rotate: 0, opacity: 1 }}
-              animate={{ y: "105vh", rotate: d.spin, opacity: [1, 1, 0] }}
-              transition={{ duration: 2.4, delay: d.delay, ease: [0.4, 0, 0.9, 0.6] }}
-            />
-          ))}
+          {!calm &&
+            drops.map((d, i) => (
+              <motion.span
+                key={i}
+                className={`absolute top-0 ${d.accent ? "bg-accent" : "bg-fg"}`}
+                style={{ left: `${d.left}%`, width: d.size, height: d.size }}
+                initial={{ y: -40, rotate: 0, opacity: 1 }}
+                animate={{ y: "105vh", rotate: d.spin, opacity: [1, 1, 0] }}
+                transition={{ duration: 2.4, delay: d.delay, ease: [0.4, 0, 0.9, 0.6] }}
+              />
+            ))}
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

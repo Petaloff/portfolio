@@ -18,7 +18,10 @@
     "menu": "Menu",
     "search": "Find a section",
     "close": "Close",
-    "empty": "No matches. Try a different name."
+    "empty": "No matches. Try a different name.",
+    "terminal": "Terminal",
+    "uses": "My setup",
+    "status": "Service status"
   },
   "hero": {
     "kicker": "Hi, I'm Petaloff",

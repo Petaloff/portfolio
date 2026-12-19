@@ -1,4 +1,5 @@
 "use client";
+import { usePreferences } from "@/lib/preferences";
 
 import { PerspectiveCamera, View } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -29,6 +30,7 @@ function Emblem({ model, host, onReady }: { model: ModelName; host: HTMLElement 
   const group = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const calm = useCalm();
+  const { theme } = usePreferences();
   const { voxels, accent } = models[model];
   const dummy = useMemo(() => new THREE.Object3D(), []);
   // Centre and radius, so the camera frames the model whatever its size
@@ -51,7 +53,7 @@ function Emblem({ model, host, onReady }: { model: ModelName; host: HTMLElement 
     accent.forEach((a, i) => m.setColorAt(i, a ? lit : fg));
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
     invalidate();
-  }, [accent, invalidate]);
+  }, [accent, invalidate, theme]);
 
   // The whole card is the hover target, not just the emblem
   useEffect(() => {

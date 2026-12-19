@@ -23,6 +23,11 @@ export default async function PrivacyPage() {
         {paragraphs(text).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        <p>
+          {locale === "ru"
+            ? "Тема, звук и достижения сохраняются в этом браузере. Для реакций в гостевой сохраняются выбранный символ и идентификатор аккаунта у провайдера. Другим посетителям видны только счётчики реакций."
+            : "Theme, sound and achievements are stored in this browser. Guestbook reactions store the selected symbol and your provider account ID. Other visitors only see reaction counts."}
+        </p>
       </div>
       <h2 className="mt-12 mb-4 font-mono text-xs tracking-wider text-accent uppercase">{t("consent.manage")}</h2>
       <ConsentSettings />

@@ -1,4 +1,5 @@
 "use client";
+import { Draft } from "./Draft";
 
 import { useState, useTransition } from "react";
 import { deletePost, savePost, type AdminState } from "@/app/[locale]/admin/actions";
@@ -91,6 +92,7 @@ function PostForm({ post, saved, isNew = false }: { post: EditablePost; saved: b
         )}
         <Status state={deleteState ?? state} pending={pending || deleting} />
       </div>
+      <Draft id={"post:" + post.slug} state={state} />
     </form>
   );
 }

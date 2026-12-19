@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { getSettings } from "@/lib/cms";
 import { DiscordStatus } from "@/components/DiscordStatus";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { Words } from "@/components/motion/Words";
@@ -10,6 +11,7 @@ import { HeroFrame } from "@/components/sections/HeroFrame";
 import { Intro } from "@/components/sections/Intro";
 
 export async function Hero() {
+  const { hidden } = await getSettings();
   const t = await getTranslations("hero");
 
   return (
@@ -33,25 +35,28 @@ export async function Hero() {
           <p className="mt-6 max-w-xl text-lg text-pretty text-muted">{t("lead")}</p>
         </Reveal>
         <Reveal delay={0.3} className="mt-7 flex flex-wrap items-center gap-3 md:gap-6">
-          <Magnetic>
-            <Link
-              href="/#projects"
-              className="shine group inline-flex items-center gap-2 border border-fg bg-fg px-6 py-3 text-sm font-medium text-bg transition-[background-color,border-color,box-shadow] duration-300 hover:border-accent hover:bg-accent hover:shadow-[0_0_40px_-8px_var(--accent)]"
-            >
-              {t("cta")}
-              <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
-            </Link>
-          </Magnetic>
-
-          <Magnetic>
-            <Link
-              href="/#contact"
-              className="group inline-flex items-center gap-2 border border-line px-6 py-3 text-sm font-medium text-fg transition-[border-color,color] duration-300 hover:border-accent hover:text-accent"
-            >
-              {t("write")}
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-            </Link>
-          </Magnetic>
+          {!hidden.includes("projects") && (
+            <Magnetic>
+              <Link
+                href="/#projects"
+                className="shine group inline-flex items-center gap-2 border border-fg bg-fg px-6 py-3 text-sm font-medium text-bg transition-[background-color,border-color,box-shadow] duration-300 hover:border-accent hover:bg-accent hover:shadow-[0_0_40px_-8px_var(--accent)]"
+              >
+                {t("cta")}
+                <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
+              </Link>
+            </Magnetic>
+          )}
+          {!hidden.includes("contact") && (
+            <Magnetic>
+              <Link
+                href="/#contact"
+                className="group inline-flex items-center gap-2 border border-line px-6 py-3 text-sm font-medium text-fg transition-[border-color,color] duration-300 hover:border-accent hover:text-accent"
+              >
+                {t("write")}
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+              </Link>
+            </Magnetic>
+          )}
           <DiscordStatus />
         </Reveal>
         <LiteHint />

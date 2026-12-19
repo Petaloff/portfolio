@@ -81,7 +81,7 @@ export function introPose(viewport: { width: number; height: number }) {
 // The home page sections in order; the head swaps margins from one to the
 // next, counting only those on the page (activity needs GitHub data). It
 // stands on the right beside the hero, so "about me" starts on the left
-const ORDER = ["about", "projects", "activity", "stack", "minecraft", "blog", "contact"];
+const ORDER = ["about", "projects", "activity", "stack", "minecraft", "blog", "terminal", "contact"];
 export function headSide(section: string) {
   const shown = ORDER.filter((id) => id === section || document.getElementById(id));
   return Math.max(0, shown.indexOf(section)) % 2 === 0 ? -1 : 1;

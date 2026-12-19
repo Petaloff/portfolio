@@ -242,3 +242,43 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+:root[data-theme="obsidian"] {
+  --accent: #afcaff;
+  --bg: #090c12;
+  --surface: #121822;
+  --line: #283348;
+  --muted: #a1acc0;
+}
+:root[data-theme="amethyst"] {
+  --accent: #d3a5ff;
+  --bg: #100b17;
+  --surface: #1c1328;
+  --line: #36284b;
+  --muted: #b3a5c1;
+}
+:root[data-theme="redstone"] {
+  --accent: #ff8980;
+  --bg: #120b0c;
+  --surface: #211416;
+  --line: #402426;
+  --muted: #c0a3a3;
+}
+:root[data-theme="ender"] {
+  --accent: #52e5cf;
+  --bg: #071214;
+  --surface: #102023;
+  --line: #213c41;
+  --muted: #95b6b9;
+}
+:root[data-theme] #stack code > .text-sky-300 {
+  color: color-mix(in srgb, var(--accent), white 33%);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voxel-parallax {
+    transition: transform 0.3s ease-out;
+  }
+}

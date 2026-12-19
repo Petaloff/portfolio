@@ -11,6 +11,7 @@ export type Project = {
   summary: { ru: string; en: string };
   tags: string[];
   year: number;
+  media?: { id: string; video: boolean };
   repo?: string; // "owner/name" on GitHub, used for live stars
   modrinth?: string; // Modrinth project slug, used for live downloads
   url?: string;

@@ -1,5 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
+import { getSettings } from "@/lib/cms";
+import { getProjects } from "@/lib/content";
+import { Terminal } from "@/components/Terminal";
+import { EditorWindow } from "@/components/sections/EditorWindow";
 import { About } from "@/components/sections/About";
 import { Activity } from "@/components/sections/Activity";
 import { Contact } from "@/components/sections/Contact";
@@ -15,6 +19,7 @@ import { site, stack } from "@/lib/site";
 export default async function Home() {
   const t = await getTranslations();
   const locale = await getLocale();
+  const { hidden, contacts } = await getSettings();
   return (
     <>
       <JsonLd
@@ -24,6 +29,7 @@ export default async function Home() {
               t("meta.jobTitle"),
               t("meta.description"),
               stack.flatMap((g) => g.items),
+              contacts,
             ),
             {
               "@type": "WebSite",
@@ -38,13 +44,27 @@ export default async function Home() {
         }}
       />
       <Hero />
-      <About />
-      <Projects />
-      <Activity />
-      <Stack />
-      {serverAddress && <Minecraft />}
-      <LatestPosts />
-      <Contact />
+      {!hidden.includes("about") && <About />}
+      {!hidden.includes("projects") && <Projects />}
+      {!hidden.includes("activity") && <Activity />}
+      {!hidden.includes("stack") && <Stack />}
+      {serverAddress && !hidden.includes("minecraft") && <Minecraft />}
+      {!hidden.includes("blog") && <LatestPosts />}
+      {!hidden.includes("terminal") && (
+        <EditorWindow id="terminal" title={t("nav.terminal")}>
+          <Terminal
+            contacts={contacts}
+            projects={(await getProjects()).map((p) => ({
+              slug: p.slug,
+              title: p.title,
+              href: p.caseStudy
+                ? "/" + locale + "/projects/" + p.slug
+                : p.url || (p.repo ? "https://github.com/" + p.repo : "/" + locale),
+            }))}
+          />
+        </EditorWindow>
+      )}
+      {!hidden.includes("contact") && <Contact />}
     </>
   );
 }

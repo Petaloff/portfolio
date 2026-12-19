@@ -87,7 +87,7 @@ export async function getEditablePosts(): Promise<(StoredPost & { file: boolean 
 }
 
 export async function getProjects(): Promise<Project[]> {
-  return (await getProjectList()).map(publicProject).sort((a, b) => b.year - a.year);
+  return (await getProjectList()).map(publicProject);
 }
 
 export async function getProject(slug: string) {

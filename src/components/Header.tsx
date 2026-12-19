@@ -1,14 +1,17 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
+import { getSettings } from "@/lib/cms";
 import { getPosts } from "@/lib/content";
 import { NavigationMenu } from "./NavigationMenu";
+import { Preferences } from "./Preferences";
 import { Logo } from "./Logo";
 import { controlButton, LocaleSwitch, ModeToggle } from "./ui/Controls";
 
 export async function Header() {
   const t = await getTranslations("nav");
   const other = (await getLocale()) === "ru" ? "en" : "ru";
+  const { hidden } = await getSettings();
   const links = [
     { href: "/#about", label: t("about") },
     { href: "/#projects", label: t("projects") },
@@ -17,7 +20,7 @@ export async function Header() {
     { href: "/changelog", label: t("changelog") },
     { href: "/now", label: t("now") },
     { href: "/#contact", label: t("contact") },
-  ];
+  ].filter((l) => !hidden.some((id) => l.href === "/#" + id || l.href === "/" + id));
   return (
     <header data-intro-fade className="fixed inset-x-0 top-0 z-40 border-b border-line/60 bg-bg/70 backdrop-blur-md">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4">
@@ -32,7 +35,7 @@ export async function Header() {
           <Logo className="h-5 w-4 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12" />
           petaloff
         </Link>
-        <nav className="hidden items-center gap-4 text-sm text-muted lg:flex">
+        <nav className="hidden items-center gap-4 text-sm text-muted xl:flex">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -43,8 +46,17 @@ export async function Header() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <NavigationMenu links={[...links, { href: "/guestbook", label: t("guestbook") }]} />
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Preferences />
+          <NavigationMenu
+            links={[
+              ...links,
+              ...(!hidden.includes("terminal") ? [{ href: "/#terminal", label: t("terminal") }] : []),
+              { href: "/uses", label: t("uses") },
+              { href: "/status", label: t("status") },
+              { href: "/guestbook", label: t("guestbook") },
+            ]}
+          />
           <div className="hidden md:block">
             <ModeToggle />
           </div>

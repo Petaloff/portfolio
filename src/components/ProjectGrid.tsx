@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, ViewTransition } from "react";
 import { Tilt } from "@/components/motion/Tilt";
+import { ProjectMedia } from "./ProjectMedia";
 import { ProjectCover } from "@/components/ProjectCover";
 import { Link } from "@/i18n/navigation";
 import type { Project, ProjectCategory } from "../../content/projects";
@@ -85,6 +86,7 @@ export function ProjectGrid({ projects }: { projects: Item[] }) {
                   </ViewTransition>
                   {p.categories[0] && <ProjectCover category={p.categories[0]} />}
                 </div>
+                <ProjectMedia project={p} />
                 <p className="text-muted">{p.summary[locale]}</p>
                 <ul className="relative z-10 mt-auto flex flex-wrap gap-2 font-mono text-xs">
                   {p.tags.map((tg) => (

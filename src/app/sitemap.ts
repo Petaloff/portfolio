@@ -34,6 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    ...localized("/uses"),
+    ...localized("/status"),
     ...localized("/now", { changeFrequency: "monthly", priority: 0.5 }),
     ...localized("/changelog", { changeFrequency: "daily", priority: 0.5 }),
     ...localized("/guestbook", { changeFrequency: "weekly", priority: 0.3 }),

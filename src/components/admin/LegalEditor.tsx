@@ -1,4 +1,5 @@
 "use client";
+import { Draft } from "./Draft";
 
 import { saveLegalDoc } from "@/app/[locale]/admin/actions";
 import type { Locale } from "@/i18n/routing";
@@ -27,6 +28,7 @@ function LegalForm({ doc, locale, text }: LegalText) {
         </button>
         <Status state={state} pending={pending} />
       </div>
+      <Draft id={"legal:" + doc + ":" + locale} state={state} />
     </form>
   );
 }

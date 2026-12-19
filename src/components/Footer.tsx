@@ -14,6 +14,12 @@ export async function Footer() {
             {t("blog.rss")}
           </a>
         )}
+        <Link href="/uses" className="hover:text-fg">
+          {t("nav.uses")}
+        </Link>
+        <Link href="/status" className="hover:text-fg">
+          {t("nav.status")}
+        </Link>
         <Link href="/guestbook" className="hover:text-fg">
           {t("nav.guestbook")}
         </Link>

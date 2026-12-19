@@ -3,6 +3,10 @@ import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getSession, authEnabled, authProviders } from "@/auth";
+import { SettingsEditor, History } from "@/components/admin/SettingsEditor";
+import { history } from "@/lib/revisions";
+import { integrations } from "@/lib/status";
+import { getSettings } from "@/lib/cms";
 import { AdminPanel } from "@/components/admin/AdminPanel";
 import { GuestbookAdmin } from "@/components/admin/GuestbookAdmin";
 import { LegalEditor } from "@/components/admin/LegalEditor";
@@ -77,6 +81,27 @@ async function Admin() {
     getMaintenance({ fresh: true }),
     getSkin(),
   ]);
+  const [settings, revisions, checks] = await Promise.all([getSettings(), history().catch(() => []), integrations()]);
+  const paths = Array.from(
+    new Set([
+      ...routing.locales.flatMap((l) =>
+        [
+          "",
+          "now",
+          "uses",
+          "status",
+          "blog",
+          "guestbook",
+          "terms",
+          "privacy",
+          "changelog",
+          ...projects.map((p) => "projects/" + p.slug),
+          ...posts.map((p) => "blog/" + p.slug),
+        ].map((path) => l + "/" + path),
+      ),
+      ...Object.keys(settings.seo),
+    ]),
+  );
   const giscus = process.env.NEXT_PUBLIC_GISCUS_REPO;
 
   return (
@@ -108,6 +133,28 @@ async function Admin() {
             label: "Блог",
             count: posts.length,
             content: <PostsEditor posts={posts} saved={stored.map((p) => p.slug)} />,
+          },
+          { id: "settings", label: "Сайт и SEO", content: <SettingsEditor settings={settings} paths={paths} /> },
+          {
+            id: "history",
+            label: "Версии",
+            content: <History rows={revisions.map(({ id, key, at }) => ({ id, key, at }))} />,
+          },
+          {
+            id: "integrations",
+            label: "Интеграции",
+            content: (
+              <dl>
+                {Object.entries(checks).map(([name, value]) => (
+                  <div key={name} className="flex justify-between gap-4 border-b border-line py-4">
+                    <dt>{name}</dt>
+                    <dd className={value ? "text-accent" : "text-muted"}>
+                      {value === null ? "Нет данных" : value ? "Доступен" : "Сбой проверки"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ),
           },
           { id: "messages", label: "Тексты сайта", content: <MessagesEditor locales={messages} /> },
           { id: "legal", label: "Соглашение", content: <LegalEditor texts={legal} /> },
